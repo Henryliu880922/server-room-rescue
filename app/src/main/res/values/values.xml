@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">機房救火</string>
+    <!-- 顯示在「關於」頁 -->
+    <string name="developer_name">夜宏</string>
+    <string name="about_text">設備過熱、斷線、當機、硬碟故障，\n動手把它們救回來，撐到同事來接班。</string>
+    <color name="bg">#10151C</color>
+    <style name="GameTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+</resources>

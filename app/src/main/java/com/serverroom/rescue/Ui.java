@@ -1,0 +1,21 @@
+package com.serverroom.rescue;
+
+/** What the screen shows besides the game itself. */
+public final class Ui {
+    public static final int TITLE = 0, PLAY = 1, PAUSED = 2, RESULT = 3, BRIEF = 4, ABOUT = 5;
+
+    public int screen = TITLE;
+    public int level;
+    public int round = Game.DEFAULT_ROUND;
+    /** Index in Game.PATIENCE. */
+    public int patience;
+    public boolean hints, sound, newBest;
+    /** Best score of every level, with the times chosen for it. */
+    public final int[] best = new int[Game.LEVELS.length];
+    /** The explanation was opened from the title, not on the way into a round. */
+    public boolean helpOnly;
+    /** Gestures done correctly on the explanation page. */
+    public final boolean[] tried = new boolean[Game.KINDS];
+    public float clock;
+    public String version = "", developer = "", about = "";
+}
