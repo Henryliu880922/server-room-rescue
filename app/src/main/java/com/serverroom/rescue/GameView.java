@@ -25,7 +25,7 @@ public final class GameView extends View {
     private final SharedPreferences prefs;
     private final Sounds sounds;
     private Game game = new Game(0, 0, true, Game.DEFAULT_ROUND, 1);
-    private long last, resultAt;
+    private long last, ignoreTapsUntil;
     private int insetTop, insetBottom;
     /** The finger that works a tool, and the fault it was put down for. */
     private int pointer = -1, target = -1, targetSerial;
@@ -80,6 +80,7 @@ public final class GameView extends View {
 
     private void show(int screen) {
         ui.screen = screen;
+        ignoreTapsUntil = 0;
         pointer = -1;
         tools.cancel();
         place();
@@ -123,7 +124,8 @@ public final class GameView extends View {
         }
         if (game.survived()) play(Sounds.WIN);
         show(Ui.RESULT);
-        resultAt = SystemClock.uptimeMillis();
+        // Taps left over from the last seconds of the round.
+        ignoreTapsUntil = SystemClock.uptimeMillis() + 700;
     }
 
     private void play(int id) { if (ui.sound) sounds.play(id); }
@@ -251,8 +253,17 @@ public final class GameView extends View {
     }
 
     private void tap(int id, float x, float y) {
+        if (SystemClock.uptimeMillis() < ignoreTapsUntil) return;
         switch (ui.screen) {
             case Ui.TITLE:
+                if (hit(renderer.main, x, y)) {
+                    play(Sounds.CLICK);
+                    show(Ui.MENU);
+                    // The second tap of a double tap would land on a setting.
+                    ignoreTapsUntil = SystemClock.uptimeMillis() + 300;
+                }
+                break;
+            case Ui.MENU:
                 for (int i = 0; i < Game.LEVELS.length; i++) if (hit(renderer.levels[i], x, y)) chooseLevel(i);
                 for (int i = 0; i < Game.PATIENCE.length; i++) if (hit(renderer.patience[i], x, y)) choosePatience(i);
                 if (hit(renderer.hints, x, y)) toggleHints();
@@ -268,13 +279,13 @@ public final class GameView extends View {
                 }
                 break;
             case Ui.ABOUT:
-                if (hit(renderer.corner, x, y)) show(Ui.TITLE);
+                if (hit(renderer.corner, x, y)) show(Ui.MENU);
                 else if (hit(renderer.privacy, x, y)) openPrivacyPolicy();
                 break;
             case Ui.BRIEF:
-                if (hit(renderer.corner, x, y)) show(Ui.TITLE);
+                if (hit(renderer.corner, x, y)) show(Ui.MENU);
                 else if (hit(renderer.main, x, y)) {
-                    if (ui.helpOnly) show(Ui.TITLE);
+                    if (ui.helpOnly) show(Ui.MENU);
                     else start();
                 } else grab(id, x, y);
                 break;
@@ -285,13 +296,11 @@ public final class GameView extends View {
                 break;
             case Ui.PAUSED:
                 if (hit(renderer.main, x, y)) show(Ui.PLAY);
-                else if (hit(renderer.second, x, y)) show(Ui.TITLE);
+                else if (hit(renderer.second, x, y)) show(Ui.MENU);
                 break;
             default:
-                // Ignore taps left over from the last seconds of the round.
-                if (SystemClock.uptimeMillis() - resultAt < 700) return;
                 if (hit(renderer.main, x, y)) start();
-                else if (hit(renderer.second, x, y)) show(Ui.TITLE);
+                else if (hit(renderer.second, x, y)) show(Ui.MENU);
         }
     }
 
@@ -308,7 +317,7 @@ public final class GameView extends View {
     /** Returns true when Back was used inside the game. */
     public boolean onBack() {
         if (ui.screen == Ui.TITLE) return false;
-        show(ui.screen == Ui.PLAY ? Ui.PAUSED : Ui.TITLE);
+        show(ui.screen == Ui.PLAY ? Ui.PAUSED : ui.screen == Ui.MENU ? Ui.TITLE : Ui.MENU);
         return true;
     }
 

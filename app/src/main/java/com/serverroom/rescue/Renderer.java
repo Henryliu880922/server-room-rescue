@@ -65,10 +65,10 @@ public final class Renderer {
         }
         pause.set(920, top + 30, 1040, top + 150);
 
-        // Title.
+        // Menu.
         sound.set(920, top + 30, 1040, top + 150);
         corner.set(40, top + 30, 230, top + 150);
-        float ty = titleY() + 200, lh = Math.min(215, (H - 640 - ty) / levels.length);
+        float ty = menuY() + 200, lh = Math.min(215, (H - 640 - ty) / levels.length);
         for (int i = 0; i < levels.length; i++) levels[i].set(80, ty + i * lh, 1000, ty + (i + 1) * lh - 14);
         about.set(246, top + 30, 436, top + 150);
         start.set(80, H - 220, 1000, H - 45);
@@ -86,7 +86,7 @@ public final class Renderer {
         briefBottom = Math.min(H - 390, briefTop + 860);
     }
 
-    private float titleY() { return top + Math.max(235, (H - top) * 0.13f); }
+    private float menuY() { return top + Math.max(235, (H - top) * 0.13f); }
 
     public float toX(float px) { return (px - offX) / scale; }
     public float toY(float py) { return py / scale; }
@@ -98,7 +98,8 @@ public final class Renderer {
         c.save();
         c.translate(offX, 0);
         c.scale(scale, scale);
-        if (ui.screen == Ui.TITLE) title(ui);
+        if (ui.screen == Ui.TITLE) title(ui.clock);
+        else if (ui.screen == Ui.MENU) menu(ui);
         else if (ui.screen == Ui.BRIEF) brief(ui, tools);
         else if (ui.screen == Ui.ABOUT) about(ui);
         else if (ui.screen == Ui.RESULT) result(g, ui.best[ui.level], ui.newBest);
@@ -111,13 +112,45 @@ public final class Renderer {
 
     // ---- screens ----
 
-    private void title(Ui ui) {
+    private void title(float clock) {
+        float floor = main.top - 110, room = floor - top;
+        float roof = floor - Math.min(1240, room * 0.64f);
+        rack(-190, roof + 70, 230, floor, 1, clock, false);
+        rack(850, roof + 70, 1270, floor, 2, clock, false);
+        rack(270, roof, 810, floor, 0, clock, true);
+        box(-2000, floor, 3080, floor + 6, EDGE, 0);
+        text("機房救火", 540, top + (roof - top) * 0.5f + 70, 200, TEXT, Paint.Align.CENTER, true);
+        button(main, "開始遊戲", GOOD);
+    }
+
+    /** A cabinet full of servers. In the lively one a server keeps failing and getting repaired. */
+    private void rack(float l, float t, float rr, float b, int seed, float clock, boolean lively) {
+        box(l, t, rr, b, lively ? PANEL : 0xFF151C25, 24);
+        int n = Math.max(1, Math.round((b - t - 40) / 104));
+        float h = (b - t - 40) / n, cycle = 2.6f;
+        int turn = (int) (clock / cycle), sick = (turn * 10007 + 2) % n;
+        float at = clock % cycle;
+        for (int i = 0; i < n; i++) {
+            float y = t + 20 + i * h, cy = y + h / 2;
+            boolean bad = lively && i == sick && at < 1.8f, cured = lively && i == sick && !bad;
+            box(l + 24, y + 7, rr - 24, y + h - 7, bad ? ALARM : cured ? 0xFF1C4A33 : lively ? PANEL_ON : PANEL, 14);
+            float pulse = (clock * 1.3f + i * 0.37f + seed * 0.21f) % 1f;
+            int light = bad ? TEXT : pulse < 0.7f ? GOOD : 0xFF24613C;
+            if (!lively) light = pulse < 0.7f ? 0xFF2C7A4B : 0xFF1C4A33;
+            circle(l + 66, cy, 12, light);
+            circle(l + 102, cy, 12, bad ? TEXT : lively ? EDGE : PANEL_ON);
+            for (int v = 0; v < 5; v++)
+                box(rr - 176 + v * 26, cy - 18, rr - 166 + v * 26, cy + 18, bad ? 0xFFB93C36 : lively ? EDGE : PANEL_ON, 5);
+        }
+    }
+
+    private void menu(Ui ui) {
         speaker(sound, ui.sound);
         box(corner.left, corner.top, corner.right, corner.bottom, PANEL, 28);
         text("說明", corner.centerX(), corner.centerY() + 17, 48, TEXT, Paint.Align.CENTER, true);
         box(about.left, about.top, about.right, about.bottom, PANEL, 28);
         text("關於", about.centerX(), about.centerY() + 17, 48, TEXT, Paint.Align.CENTER, true);
-        float y = titleY();
+        float y = menuY();
         text("機房救火", 540, y + 60, 150, TEXT, Paint.Align.CENTER, true);
         text("撐到同事來接班", 540, y + 145, 46, DIM, Paint.Align.CENTER, false);
 
@@ -387,7 +420,7 @@ public final class Renderer {
         text("暫停中", 540, top + (H - top) * 0.35f, 130, TEXT, Paint.Align.CENTER, true);
         text("機房不會等人，但這裡會", 540, top + (H - top) * 0.35f + 90, 46, DIM, Paint.Align.CENTER, false);
         button(main, "繼續值班", GOOD);
-        text("回到首頁", 540, second.centerY() + 18, 50, TEXT, Paint.Align.CENTER, false);
+        text("回到選單", 540, second.centerY() + 18, 50, TEXT, Paint.Align.CENTER, false);
     }
 
     private void result(Game g, int best, boolean newBest) {
@@ -406,7 +439,7 @@ public final class Renderer {
             if (i < 4) box(200, yy + rh / 2 - 1, 880, yy + rh / 2 + 1, EDGE, 0);
         }
         button(main, "再值一班", GOOD);
-        text("回到首頁", 540, second.centerY() + 18, 50, TEXT, Paint.Align.CENTER, false);
+        text("回到選單", 540, second.centerY() + 18, 50, TEXT, Paint.Align.CENTER, false);
     }
 
     // ---- small pieces ----

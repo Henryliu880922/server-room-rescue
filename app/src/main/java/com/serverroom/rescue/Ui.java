@@ -2,7 +2,8 @@ package com.serverroom.rescue;
 
 /** What the screen shows besides the game itself. */
 public final class Ui {
-    public static final int TITLE = 0, PLAY = 1, PAUSED = 2, RESULT = 3, BRIEF = 4, ABOUT = 5;
+    /** TITLE is the first screen; MENU, behind it, has the levels and settings. */
+    public static final int TITLE = 0, PLAY = 1, PAUSED = 2, RESULT = 3, BRIEF = 4, ABOUT = 5, MENU = 6;
 
     public int screen = TITLE;
     public int level;
@@ -12,7 +13,7 @@ public final class Ui {
     public boolean hints, sound, newBest;
     /** Best score of every level, with the times chosen for it. */
     public final int[] best = new int[Game.LEVELS.length];
-    /** The explanation was opened from the title, not on the way into a round. */
+    /** The explanation was opened from the menu, not on the way into a round. */
     public boolean helpOnly;
     /** Gestures done correctly on the explanation page. */
     public final boolean[] tried = new boolean[Game.KINDS];
