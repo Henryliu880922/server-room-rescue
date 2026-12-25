@@ -1,6 +1,25 @@
 #!/usr/bin/env zsh
 set -euo pipefail
 
+# 不論成功或失敗，都停在結果畫面等使用者按鍵，避免「終端機」視窗自己關掉。
+wait_before_close() {
+  local code=$?
+  trap - EXIT
+  if [[ -t 0 && -t 1 ]]; then
+    if [[ $code -eq 0 ]]; then
+      echo "\n\033[1;32m✅ 全部完成\033[0m"
+    else
+      echo "\n\033[1;31m❌ 沒有完成，原因在上面的訊息\033[0m"
+    fi
+    # 清掉執行期間不小心按到的鍵，才不會馬上結束
+    while read -t 0 -k 1 -s; do :; done
+    echo "按任意鍵結束"
+    read -k 1 -s || true
+  fi
+  exit $code
+}
+trap wait_before_close EXIT
+
 PROJECT_DIR="/Users/liubinghong/AndroidStudioProjects/ServerRoomRescue"
 BACKUP_DIR="/Users/liubinghong/Desktop/ServerRoomRescue_KeyStore_Backup/Play"
 TOOLS_DIR="$HOME/.local/share/android-tools"
