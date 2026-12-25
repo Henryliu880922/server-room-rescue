@@ -4,7 +4,7 @@
 
 ![Platform](https://img.shields.io/badge/Platform-Android%2011%2B-3DDC84?logo=android&logoColor=white)
 ![Tech](https://img.shields.io/badge/Built%20with-Java%20%26%20Canvas-E76F00?logo=openjdk&logoColor=white)
-![Google Play](https://img.shields.io/badge/Google%20Play-%E5%85%A7%E9%83%A8%E6%B8%AC%E8%A9%A6%E4%B8%AD-01875F?logo=google-play&logoColor=3DDC84)
+![Google Play](https://img.shields.io/badge/Google%20Play-%E5%B0%81%E9%96%89%E6%B8%AC%E8%A9%A6%E6%BA%96%E5%82%99%E4%B8%AD-01875F?logo=google-play&logoColor=3DDC84)
 
 一個人顧機房，用對的手勢把出狀況的設備救回來，撐到同事來接班。
 
@@ -49,7 +49,7 @@
 
 # 怎麼下載與安裝？
 
-《機房救火》目前在 Google Play **內部測試**，只有受邀的測試人員可以安裝，還沒有公開上架。
+《機房救火》目前在 Google Play **內部測試**，只有受邀的測試人員可以安裝。下一步是**封閉測試**，目前正在準備，還沒有公開上架。
 
 - **測試人員**：用手機打開邀請連結並接受，就能從 Google Play 安裝和更新。
 - **自己編譯**：步驟寫在[開發說明](docs/DEVELOPMENT.md)。
@@ -59,7 +59,8 @@
 - **2026 年 12 月 25 日（已完成）**：完成 `v0.0.1`，包含四種手勢、四個難度與各自的時間設定。
 - **2026 年 12 月 25 日（已完成）**：在 Google Play 開始內部測試。
 - **進行中**：在手機上實測，依結果調整手感與難度。
-- **規劃中**：在 Google Play 公開上架。
+- **準備中**：在 Google Play 進行封閉測試，邀請至少 12 位測試人員連續測試 14 天。
+- **規劃中**：封閉測試完成後，在 Google Play 公開上架。
 
 # 設備需求
 
