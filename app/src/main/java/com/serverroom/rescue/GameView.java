@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Canvas;
+import android.graphics.Insets;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.net.Uri;
@@ -29,7 +30,7 @@ public final class GameView extends View {
     private boolean mayPlayMusic;
     private Game game = new Game(0, 0, true, Game.DEFAULT_ROUND, 1);
     private long last, ignoreTapsUntil;
-    private int insetTop, insetBottom;
+    private Insets insets = Insets.NONE;
     /** The finger that works a tool, and the fault it was put down for. */
     private int pointer = -1, target = -1, targetSerial;
 
@@ -61,23 +62,29 @@ public final class GameView extends View {
 
     @Override
     public WindowInsets onApplyWindowInsets(WindowInsets insets) {
-        insetTop = insets.getSystemWindowInsetTop();
-        insetBottom = insets.getSystemWindowInsetBottom();
+        this.insets = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
         place();
         return insets;
     }
 
     @Override
-    protected void onSizeChanged(int w, int h, int oldW, int oldH) { place(); }
+    protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+        // Turned or resized in the middle of a round: everything moves, so let the player catch up.
+        if (oldW > 0 && ui.screen == Ui.PLAY) show(Ui.PAUSED);
+        else place();
+    }
 
     private void place() {
-        renderer.layout(getWidth(), getHeight(), insetTop, insetBottom);
+        renderer.layout(getWidth(), getHeight(), insets.left, insets.top, insets.right, insets.bottom, ui.screen);
+        // A finger that is still down belongs to the old positions.
+        pointer = -1;
+        tools.cancel();
         boolean brief = ui.screen == Ui.BRIEF;
-        tools.layout(brief ? renderer.briefTop : renderer.playTop, brief ? renderer.briefBottom : renderer.playBottom);
+        tools.layout(renderer.toolsLeft, brief ? renderer.briefTop : renderer.playTop, brief ? renderer.briefBottom : renderer.playBottom);
         // Swipes on the tools start close to the edge; keep Android from reading them as Back.
         if (Build.VERSION.SDK_INT >= 29) {
             boolean busy = brief || ui.screen == Ui.PLAY;
-            Rect area = new Rect(0, (int) renderer.toPx(tools.zones[0].t), getWidth(), (int) renderer.toPx(tools.zones[3].b));
+            Rect area = new Rect((int) Math.max(0, renderer.toPxX(renderer.toolsLeft)), (int) renderer.toPx(tools.zones[0].t), getWidth(), (int) renderer.toPx(tools.zones[3].b));
             setSystemGestureExclusionRects(busy ? java.util.Collections.singletonList(area)
                     : java.util.Collections.<Rect>emptyList());
         }
@@ -86,8 +93,6 @@ public final class GameView extends View {
     private void show(int screen) {
         ui.screen = screen;
         ignoreTapsUntil = 0;
-        pointer = -1;
-        tools.cancel();
         place();
         updateMusic();
     }

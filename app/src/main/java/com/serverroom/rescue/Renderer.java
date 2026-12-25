@@ -5,7 +5,10 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 
-/** Draws every screen. Works in a virtual space 1080 units wide, scaled to the real screen. */
+/**
+ * Draws every screen. Works in a virtual space scaled to the real screen: one column 1080 units
+ * wide, or two such columns side by side when the window is wide.
+ */
 public final class Renderer {
     static final int BG = 0xFF10151C, PANEL = 0xFF1B232E, PANEL_ON = 0xFF283443, EDGE = 0xFF33404F;
     static final int TEXT = 0xFFF1F5F9, DIM = 0xFF94A3B5, GOOD = 0xFF4ADE80, ALARM = 0xFFFF5A52;
@@ -17,7 +20,7 @@ public final class Renderer {
     static final String[] NAMES = {"網站主機", "郵件伺服器", "資料庫", "檔案伺服器", "核心交換器", "備份主機"};
     static final String[] RULES = {
         "設備亮紅燈時，看它出了什麼狀況",
-        "在下方的工具上做對應的手勢，就能修好",
+        "在工具上做對應的手勢，就能修好",
         "會先選好最急的設備，也可以自己點選別台",
         "做錯會扣那台的時間，三台沒救到就結束",
     };
@@ -36,6 +39,10 @@ public final class Renderer {
     private final float[] finger = new float[2];
     private final Typeface bold = Typeface.create(Typeface.DEFAULT, Typeface.BOLD);
     private float scale = 1, offX, H = 2000, top;
+    /** Two columns: width of both, and where the second one starts. With one column B is 0. */
+    private boolean wide;
+    private float W = 1080, B;
+    public float toolsLeft;
     private Canvas c;
 
     public Renderer() {
@@ -44,54 +51,62 @@ public final class Renderer {
         for (int i = 0; i < patience.length; i++) patience[i] = new RectF();
     }
 
-    /** Call when the size or the system bars change. All arguments are in pixels. */
-    public void layout(int w, int h, int insetTop, int insetBottom) {
-        float usable = Math.max(1, h - insetTop - insetBottom);
-        scale = Math.min(w / 1080f, usable / 1640f);
-        if (scale <= 0) scale = 1;
-        offX = (w - 1080 * scale) / 2;
+    /** Call when the size, the system bars or the page change. Sizes are in pixels. */
+    public void layout(int w, int h, int insetLeft, int insetTop, int insetRight, int insetBottom, int screen) {
+        float room = Math.max(1, w - insetLeft - insetRight), usable = Math.max(1, h - insetTop - insetBottom);
+        float one = Math.min(room / 1080, usable / 1640), two = Math.min(room / 2160, usable / 1000);
+        wide = two >= one * 0.9f;
+        scale = wide ? two : one;
+        W = wide ? 2160 : 1080;
+        B = toolsLeft = wide ? 1080 : 0;
+        offX = insetLeft + (room - W * scale) / 2;
         top = insetTop / scale;
         H = (h - insetBottom) / scale;
 
-        // Play: devices above, tools below.
+        // Play: devices above, tools below; or devices left, score and tools right.
         playBottom = H - 40;
-        playTop = playBottom - Math.max(470, Math.min(660, (H - top) * 0.3f));
-        float y0 = top + 232, gap = 14;
-        float rh = Math.min(240, (playTop - 30 - y0 - gap * 5) / 6);
-        y0 += Math.max(0, (playTop - 30 - y0 - rh * 6 - gap * 5) / 2);
+        playTop = wide ? Math.max(top + 232, playBottom - 860)
+                : playBottom - Math.max(470, Math.min(660, (H - top) * 0.3f));
+        float y0 = top + (wide ? 40 : 232), y1 = wide ? playBottom : playTop - 30, gap = 14;
+        float rh = Math.min(240, (y1 - y0 - gap * 5) / 6);
+        y0 += Math.max(0, (y1 - y0 - rh * 6 - gap * 5) / 2);
         for (int i = 0; i < rows.length; i++) {
             float y = y0 + i * (rh + gap);
             rows[i].set(40, y, 1040, y + rh);
         }
-        pause.set(920, top + 30, 1040, top + 150);
+        pause.set(B + 920, top + 30, B + 1040, top + 150);
 
         // Menu.
-        sound.set(920, top + 30, 1040, top + 150);
-        music.set(784, top + 30, 904, top + 150);
-        corner.set(40, top + 30, 230, top + 150);
-        float ty = menuY() + 200, lh = Math.min(215, (H - 640 - ty) / levels.length);
+        sound.set(B + 920, top + 30, B + 1040, top + 150);
+        music.set(B + 784, top + 30, B + 904, top + 150);
+        float cl = screen == Ui.MENU ? B + 40 : 40;
+        corner.set(cl, top + 30, cl + 190, top + 150);
+        float ty = menuY() + 200, lh = Math.min(215, (H - (wide ? 30 : 640) - ty) / levels.length);
         for (int i = 0; i < levels.length; i++) levels[i].set(80, ty + i * lh, 1000, ty + (i + 1) * lh - 14);
-        about.set(246, top + 30, 436, top + 150);
-        start.set(80, H - 220, 1000, H - 45);
-        hints.set(80, H - 612, 1000, H - 500);
-        less.set(520, H - 488, 660, H - 376);
-        more.set(860, H - 488, 1000, H - 376);
+        about.set(B + 246, top + 30, B + 436, top + 150);
+        start.set(B + 80, H - 220, B + 1000, H - 45);
+        hints.set(B + 80, H - 612, B + 1000, H - 500);
+        less.set(B + 520, H - 488, B + 660, H - 376);
+        more.set(B + 860, H - 488, B + 1000, H - 376);
         for (int i = 0; i < patience.length; i++)
-            patience[i].set(406 + i * 198, H - 364, 604 + i * 198, H - 252);
-        main.set(140, H - 350, 940, H - 170);
-        second.set(140, H - 150, 940, H - 40);
-        privacy.set(290, H - 220, 790, H - 100);
+            patience[i].set(B + 406 + i * 198, H - 364, B + 604 + i * 198, H - 252);
+        float ml = 140 + (!wide ? 0 : screen == Ui.PAUSED ? 540 : screen == Ui.RESULT ? B : 0);
+        main.set(ml, H - 350, ml + 800, H - 170);
+        second.set(ml, H - 150, ml + 800, H - 40);
+        float pt = wide ? (top + H) / 2 + 200 : H - 220;
+        privacy.set(B + 290, pt, B + 790, pt + 120);
 
         // Explanation page: rules, tools to try, start button.
-        briefTop = top + 560;
-        briefBottom = Math.min(H - 390, briefTop + 860);
+        briefTop = top + (wide ? 120 : 560);
+        briefBottom = Math.min(H - (wide ? 40 : 390), briefTop + 860);
     }
 
-    private float menuY() { return top + Math.max(235, (H - top) * 0.13f); }
+    private float menuY() { return wide ? top + 90 + (H - top - 1000) * 0.2f : top + Math.max(235, (H - top) * 0.13f); }
 
     public float toX(float px) { return (px - offX) / scale; }
     public float toY(float py) { return py / scale; }
     public float toPx(float y) { return y * scale; }
+    public float toPxX(float x) { return x * scale + offX; }
 
     public void draw(Canvas canvas, Ui ui, Game g, Tools tools) {
         c = canvas;
@@ -114,6 +129,16 @@ public final class Renderer {
     // ---- screens ----
 
     private void title(float clock) {
+        if (wide) {
+            float ground = H - 90, up = ground - Math.min(1240, (ground - top) * 0.88f);
+            rack(B - 110, up + 70, B + 250, ground, 1, clock, false);
+            rack(B + 830, up + 70, B + 1190, ground, 2, clock, false);
+            rack(B + 290, up, B + 790, ground, 0, clock, true);
+            box(-3000, ground, 5160, ground + 6, EDGE, 0);
+            text("機房救火", 540, (top + main.top) / 2 + 90, 200, TEXT, Paint.Align.CENTER, true);
+            button(main, "開始遊戲", GOOD);
+            return;
+        }
         float floor = main.top - 110, room = floor - top;
         float roof = floor - Math.min(1240, room * 0.64f);
         rack(-190, roof + 70, 230, floor, 1, clock, false);
@@ -170,22 +195,22 @@ public final class Renderer {
         }
 
         box(hints.left, hints.top, hints.right, hints.bottom, PANEL, 32);
-        text("提示", 120, hints.centerY() + 18, 50, TEXT, Paint.Align.LEFT, true);
-        text(ui.hints ? "標出該用的工具" : "只看文字判斷", 330, hints.centerY() + 15, 42, DIM, Paint.Align.LEFT, false);
-        text(ui.hints ? "開" : "關", 800, hints.centerY() + 17, 48, ui.hints ? GOOD : DIM, Paint.Align.RIGHT, true);
-        box(830, hints.centerY() - 32, 954, hints.centerY() + 32, ui.hints ? GOOD : EDGE, 32);
-        circle(ui.hints ? 922 : 862, hints.centerY(), 24, ui.hints ? BG : DIM);
+        text("提示", B + 120, hints.centerY() + 18, 50, TEXT, Paint.Align.LEFT, true);
+        text(ui.hints ? "標出該用的工具" : "只看文字判斷", B + 330, hints.centerY() + 15, 42, DIM, Paint.Align.LEFT, false);
+        text(ui.hints ? "開" : "關", B + 800, hints.centerY() + 17, 48, ui.hints ? GOOD : DIM, Paint.Align.RIGHT, true);
+        box(B + 830, hints.centerY() - 32, B + 954, hints.centerY() + 32, ui.hints ? GOOD : EDGE, 32);
+        circle(B + (ui.hints ? 922 : 862), hints.centerY(), 24, ui.hints ? BG : DIM);
 
         float ty = less.centerY();
-        box(80, less.top, 1000, less.bottom, PANEL, 32);
-        text("總時間", 120, ty + 18, 50, TEXT, Paint.Align.LEFT, true);
+        box(B + 80, less.top, B + 1000, less.bottom, PANEL, 32);
+        text("總時間", B + 120, ty + 18, 50, TEXT, Paint.Align.LEFT, true);
         step(less, false, ui.round > Game.MIN_ROUND);
         step(more, true, ui.round < Game.MAX_ROUND);
-        text(ui.round + " 秒", 760, ty + 18, 52, TEXT, Paint.Align.CENTER, true);
+        text(ui.round + " 秒", B + 760, ty + 18, 52, TEXT, Paint.Align.CENTER, true);
 
         RectF first = patience[0];
-        box(80, first.top, 1000, first.bottom, PANEL, 32);
-        text("修理時間", 120, first.centerY() + 18, 50, TEXT, Paint.Align.LEFT, true);
+        box(B + 80, first.top, B + 1000, first.bottom, PANEL, 32);
+        text("修理時間", B + 120, first.centerY() + 18, 50, TEXT, Paint.Align.LEFT, true);
         for (int i = 0; i < patience.length; i++) {
             RectF b = patience[i];
             boolean on = i == ui.patience;
@@ -213,7 +238,7 @@ public final class Renderer {
             text("" + (i + 1), 94, y, 38, TEXT, Paint.Align.CENTER, true);
             text(RULES[i], 140, y + 1, 43, TEXT, Paint.Align.LEFT, false);
         }
-        text("先在這裡試試四種手勢，不計時", 540, top + 528, 42, DIM, Paint.Align.CENTER, false);
+        text("先在這裡試試四種手勢，不計時", B + 540, wide ? top + 86 : top + 528, 42, DIM, Paint.Align.CENTER, false);
 
         // One demonstration after another, until the player touches the tools.
         int show = Tools.NONE;
@@ -243,7 +268,7 @@ public final class Renderer {
     private void about(Ui ui) {
         box(corner.left, corner.top, corner.right, corner.bottom, PANEL, 28);
         text("返回", corner.centerX(), corner.centerY() + 17, 48, TEXT, Paint.Align.CENTER, true);
-        float y = top + (H - top) * 0.22f;
+        float y = wide ? (top + H) / 2 - 228 : top + (H - top) * 0.22f;
         for (int i = 0; i < 3; i++) {
             float t = y + i * 82;
             box(400, t, 680, t + 68, i == 1 ? ALARM : EDGE, 16);
@@ -252,10 +277,11 @@ public final class Renderer {
         text("機房救火", 540, y + 380, 110, TEXT, Paint.Align.CENTER, true);
         text("版本 " + ui.version, 540, y + 455, 46, DIM, Paint.Align.CENTER, false);
         String[] lines = ui.about.split("\n");
+        float ay = wide ? (top + H) / 2 - 190 : y + 590, ax = B + 540;
         for (int i = 0; i < lines.length; i++)
-            text(lines[i], 540, y + 590 + i * 68, 46, TEXT, Paint.Align.CENTER, false);
-        text("開發者", 540, y + 680 + lines.length * 68, 40, DIM, Paint.Align.CENTER, false);
-        text(ui.developer, 540, y + 750 + lines.length * 68, 60, TEXT, Paint.Align.CENTER, true);
+            text(lines[i], ax, ay + i * 68, 46, TEXT, Paint.Align.CENTER, false);
+        text("開發者", ax, ay + 90 + lines.length * 68, 40, DIM, Paint.Align.CENTER, false);
+        text(ui.developer, ax, ay + 160 + lines.length * 68, 60, TEXT, Paint.Align.CENTER, true);
         box(privacy.left, privacy.top, privacy.right, privacy.bottom, PANEL, 28);
         text("隱私權政策", privacy.centerX(), privacy.centerY() + 17, 48, TEXT, Paint.Align.CENTER, true);
     }
@@ -263,19 +289,19 @@ public final class Renderer {
     private void play(Game g, Tools tools, float clock) {
         int sec = (int) Math.ceil(g.remaining());
         boolean rush = sec <= 10;
-        text("" + sec, 540, top + 145, sec > 99 ? 125 : 145, rush ? ALARM : TEXT, Paint.Align.CENTER, true);
-        text("" + g.score, 40, top + 95, 68, TEXT, Paint.Align.LEFT, true);
+        text("" + sec, B + 540, top + 145, sec > 99 ? 125 : 145, rush ? ALARM : TEXT, Paint.Align.CENTER, true);
+        text("" + g.score, B + 40, top + 95, 68, TEXT, Paint.Align.LEFT, true);
         if (g.multiplier() > 1)
-            text("連續 " + g.combo + "　×" + g.multiplier(), 40, top + 155, 42, GOOD, Paint.Align.LEFT, true);
-        else text("分數", 40, top + 155, 42, DIM, Paint.Align.LEFT, false);
-        text("容錯", 700, top + 72, 38, DIM, Paint.Align.LEFT, false);
+            text("連續 " + g.combo + "　×" + g.multiplier(), B + 40, top + 155, 42, GOOD, Paint.Align.LEFT, true);
+        else text("分數", B + 40, top + 155, 42, DIM, Paint.Align.LEFT, false);
+        text("容錯", B + 700, top + 72, 38, DIM, Paint.Align.LEFT, false);
         for (int i = 0; i < Game.MAX_LIVES; i++)
-            box(700 + i * 58, top + 92, 746 + i * 58, top + 138, i < g.lives ? GOOD : EDGE, 10);
+            box(B + 700 + i * 58, top + 92, B + 746 + i * 58, top + 138, i < g.lives ? GOOD : EDGE, 10);
         box(pause.left, pause.top, pause.right, pause.bottom, PANEL, 28);
-        box(957, top + 66, 973, top + 114, TEXT, 4);
-        box(987, top + 66, 1003, top + 114, TEXT, 4);
-        box(40, top + 184, 1040, top + 196, EDGE, 6);
-        box(40, top + 184, 40 + 1000 * g.remaining() / g.round, top + 196, rush ? ALARM : DIM, 6);
+        box(B + 957, top + 66, B + 973, top + 114, TEXT, 4);
+        box(B + 987, top + 66, B + 1003, top + 114, TEXT, 4);
+        box(B + 40, top + 184, B + 1040, top + 196, EDGE, 6);
+        box(B + 40, top + 184, B + 40 + 1000 * g.remaining() / g.round, top + 196, rush ? ALARM : DIM, 6);
 
         for (int i = 0; i < Game.DEVICES; i++) device(g, i, clock);
 
@@ -418,30 +444,31 @@ public final class Renderer {
     private void paused() {
         p.setStyle(Paint.Style.FILL);
         p.setColor(0xFF10151C);
-        c.drawRect(-2000, 0, 3080, H + 1000, p);
-        text("暫停中", 540, top + (H - top) * 0.35f, 130, TEXT, Paint.Align.CENTER, true);
-        text("機房不會等人，但這裡會", 540, top + (H - top) * 0.35f + 90, 46, DIM, Paint.Align.CENTER, false);
+        c.drawRect(-3000, 0, 5160, H + 1000, p);
+        text("暫停中", W / 2, top + (H - top) * 0.35f, 130, TEXT, Paint.Align.CENTER, true);
+        text("機房不會等人，但這裡會", W / 2, top + (H - top) * 0.35f + 90, 46, DIM, Paint.Align.CENTER, false);
         button(main, "繼續值班", GOOD);
-        text("回到選單", 540, second.centerY() + 18, 50, TEXT, Paint.Align.CENTER, false);
+        text("回到選單", second.centerX(), second.centerY() + 18, 50, TEXT, Paint.Align.CENTER, false);
     }
 
     private void result(Game g, int best, boolean newBest) {
-        float y = top + (H - top) * 0.10f;
+        float y = wide ? (top + H) / 2 - 290 : top + (H - top) * 0.10f;
         text(g.level.name + (g.survived() ? "・交班成功" : "・機房全倒"), 540, y + 50, 76, g.survived() ? GOOD : ALARM, Paint.Align.CENTER, true);
         text("" + g.score, 540, y + 270, 200, TEXT, Paint.Align.CENTER, true);
         text(newBest ? "新的最高分！" : g.level.name + "最高分 " + best, 540, y + 350, 50, newBest ? GOOD : DIM, Paint.Align.CENTER, newBest);
         text("今日評價：" + g.rank(), 540, y + 480, 68, TEXT, Paint.Align.CENTER, true);
         String[] k = {"修好", "最長連續", "做錯", "沒救到", "容錯獎勵"};
         String[] v = {g.fixed + " 台", g.bestCombo + " 次", g.wrong + " 次", g.missed + " 台", "+" + g.bonus};
-        float ty = y + 550, rh = Math.min(110, (H - 400 - ty) / 5);
+        float ty = wide ? top + 60 : y + 550, rh = Math.min(110, (H - 400 - ty) / 5);
+        if (wide) ty += (H - 400 - ty - rh * 5) / 2;
         for (int i = 0; i < 5; i++) {
             float yy = ty + i * rh + rh / 2;
-            text(k[i], 200, yy + 18, 50, DIM, Paint.Align.LEFT, false);
-            text(v[i], 880, yy + 18, 50, TEXT, Paint.Align.RIGHT, true);
-            if (i < 4) box(200, yy + rh / 2 - 1, 880, yy + rh / 2 + 1, EDGE, 0);
+            text(k[i], B + 200, yy + 18, 50, DIM, Paint.Align.LEFT, false);
+            text(v[i], B + 880, yy + 18, 50, TEXT, Paint.Align.RIGHT, true);
+            if (i < 4) box(B + 200, yy + rh / 2 - 1, B + 880, yy + rh / 2 + 1, EDGE, 0);
         }
         button(main, "再值一班", GOOD);
-        text("回到選單", 540, second.centerY() + 18, 50, TEXT, Paint.Align.CENTER, false);
+        text("回到選單", second.centerX(), second.centerY() + 18, 50, TEXT, Paint.Align.CENTER, false);
     }
 
     // ---- small pieces ----

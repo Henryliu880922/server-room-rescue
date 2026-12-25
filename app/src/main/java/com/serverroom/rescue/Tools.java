@@ -50,12 +50,12 @@ public final class Tools {
         for (int i = 0; i < zones.length; i++) zones[i] = new Zone();
     }
 
-    /** Places the zones two by two between two heights. */
-    public void layout(float top, float bottom) {
+    /** Places the zones two by two between two heights, in the column that starts at left. */
+    public void layout(float left, float top, float bottom) {
         float h = (bottom - top - 16) / 2;
         for (int i = 0; i < zones.length; i++) {
             Zone z = zones[i];
-            z.l = 40 + (i % 2) * 508;
+            z.l = left + 40 + (i % 2) * 508;
             z.r = z.l + 492;
             z.t = top + (i / 2) * (h + 16);
             z.b = z.t + h;

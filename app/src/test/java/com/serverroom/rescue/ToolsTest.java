@@ -10,7 +10,7 @@ import org.junit.Test;
 public class ToolsTest {
     private static Tools tools(int level) {
         Tools t = new Tools();
-        t.layout(1000, 1600);
+        t.layout(0, 1000, 1600);
         t.setLevel(Game.LEVELS[level]);
         return t;
     }
