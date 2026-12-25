@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins { id("com.android.application") }
 
@@ -47,8 +48,23 @@ android {
             )
         }
     }
+    // 單元測試也測 release 版
+    testBuildType = "release"
+    testOptions {
+        unitTests.all {
+            it.testLogging {
+                events("passed", "failed", "skipped")
+                exceptionFormat = TestExceptionFormat.FULL
+            }
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+}
+
+dependencies {
+    // 只用在單元測試，不會包進 App
+    testImplementation("junit:junit:4.13.2")
 }

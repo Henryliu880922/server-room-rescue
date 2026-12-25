@@ -31,7 +31,8 @@
 
 ## 技術
 
-- 原生 Android，以 Java 和 Canvas 寫成，沒有使用第三方套件
+- 原生 Android，以 Java 和 Canvas 寫成，App 沒有使用第三方套件
+- 遊戲規則和手勢判定有單元測試，在 `app/src/test/`
 - 支援 Android 11 以上，不需要網路，也不要求任何權限
 - 音效與圖示由 `tools/make_assets.py` 產生
 
@@ -60,6 +61,19 @@ release 版要先設定金鑰（見「上架金鑰與 AAB」）。沒有金鑰�
 | 版本號 | `app/build.gradle.kts` |
 
 `tools/Sim.java` 會用自動玩家跑上千局，改難度時可以用來比較鬆緊。
+
+## 固定的終端機視窗
+
+在 Mac 上，匯出 AAB、單元測試、GitHub 上傳各用一個固定的「終端機」視窗：
+
+| 指令 | 作用 |
+| --- | --- |
+| `./open_terminals.zsh` | 開好三個視窗，已經開著的不會重開 |
+| `./open_terminals.zsh aab` | 在「匯出 AAB」視窗執行 `build_play_release.zsh` |
+| `./open_terminals.zsh test` | 在「單元測試」視窗執行 `run_unit_tests.zsh` |
+| `./open_terminals.zsh github` | 在「GitHub 上傳」視窗執行 `push_github.zsh` |
+
+也可以直接在視窗裡輸入各自的腳本。`push_github.zsh` 只推已經提交的程式，推之前會檢查有沒有金鑰或密碼檔。
 
 ## 上架金鑰與 AAB
 
