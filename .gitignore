@@ -5,10 +5,9 @@ app/release/
 .kotlin/
 .DS_Store
 local.properties
-# 上架金鑰與密碼不可上傳；test.keystore 只用於測試版
+# 上架金鑰與密碼不可上傳
 *.jks
 *.keystore
-!app/test.keystore
 keystore.properties
 *.aab
 *.apk

@@ -34,7 +34,7 @@ git --no-pager log --oneline origin/main..HEAD
 echo "=== 2. 檢查有沒有不該上傳的檔案 ==="
 # 連同提交後又刪掉的檔案一起看，因為歷史紀錄裡還是找得到
 SECRETS=$( { git ls-files; git log --name-only --format= origin/main..HEAD } | sort -u \
-  | grep -E '(\.(jks|keystore|aab|apk)|(^|/)(keystore|local)\.properties)$' | grep -vx 'app/test.keystore' || true)
+  | grep -E '(\.(jks|keystore|aab|apk)|(^|/)(keystore|local)\.properties)$' || true)
 [[ -z "$SECRETS" ]] || fail "提交裡有金鑰、密碼或安裝檔，沒有推送：
 $SECRETS"
 echo "\033[1;32m✅ 沒有金鑰、密碼檔或安裝檔\033[0m"

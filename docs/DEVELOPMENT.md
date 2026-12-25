@@ -17,7 +17,7 @@
 2. 等 Gradle Sync 跑完，在 Build Variants 視窗把 `:app` 設成 `release`。
 3. 接上手機，按 Run。
 
-release 版要先設定金鑰（見「上架金鑰與 AAB」）。沒有金鑰的人可以改用 `debug`，它用附在專案裡的測試金鑰簽章。
+release 版要先設定金鑰（見「上架金鑰與 AAB」）。沒有金鑰的人可以改用 `debug`，它用 Android 在這台電腦自動產生的 debug 金鑰簽章，不需要另外設定。
 
 ## 程式結構
 

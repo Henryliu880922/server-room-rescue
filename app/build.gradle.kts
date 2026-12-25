@@ -21,14 +21,6 @@ android {
         versionName = "0.0.1"
     }
     signingConfigs {
-        // Test key shared by every debug build, so a new APK installs over the old one.
-        // Use your own upload key for Google Play.
-        getByName("debug") {
-            storeFile = file("test.keystore")
-            storePassword = "android"
-            keyAlias = "test"
-            keyPassword = "android"
-        }
         if (hasReleaseKey) create("release") {
             storeFile = file(key("storeFile").replaceFirst("~", System.getProperty("user.home")))
             storePassword = key("storePassword")
