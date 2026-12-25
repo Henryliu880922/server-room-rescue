@@ -1,99 +1,98 @@
-# 機房救火
+<p align="center">
+  <img src="screenshots/feature_graphic_1024x500.png" width="100%" alt="機房救火" />
+</p>
 
-一款單手就能玩的安卓小遊戲。你一個人顧機房，設備會陸續過熱、斷線、當機、硬碟故障，用對的手勢把它們救回來，撐到同事來接班。
+![Platform](https://img.shields.io/badge/Platform-Android%2011%2B-3DDC84?logo=android&logoColor=white)
+![Tech](https://img.shields.io/badge/Built%20with-Java%20%26%20Canvas-E76F00?logo=openjdk&logoColor=white)
+![Google Play](https://img.shields.io/badge/Google%20Play-%E5%85%A7%E9%83%A8%E6%B8%AC%E8%A9%A6%E4%B8%AD-01875F?logo=google-play&logoColor=3DDC84)
 
-![遊戲畫面：標題、選單、說明頁、遊戲中、關於](docs/screens.png)
+一個人顧機房，用對的手勢把出狀況的設備救回來，撐到同事來接班。
 
-## 玩法
+# 這款遊戲可以怎麼玩？
 
-設備亮起警報時，看它出了什麼狀況，再到下方的工具上做對應的手勢：
+### 🚨 四種故障，四種手勢
+六台設備會陸續出狀況。看懂警報，再到下方的工具上做對應的手勢：
 
 | 狀況 | 工具 | 手勢 |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | 設備過熱 | 散熱 | 在風扇上快速來回滑 |
 | 網路斷線 | 接線 | 把線拖到亮燈的孔 |
 | 系統當機 | 重開 | 長按，綠燈亮時放開 |
 | 硬碟故障 | 換碟 | 把硬碟拉出來再推回去 |
 
-- 遊戲會先選好最急的設備，也可以自己點選別台。
-- 用錯工具會扣那台的修理時間；手勢沒做好不會扣，重做就好。
-- 連續修好會提高得分倍數，三台沒救到就結束。
+### 🎯 規則與計分
+- **選設備**：遊戲會先選好最急的那台，也可以自己點選別台。
+- **做錯**：用錯工具會扣那台的修理時間；手勢沒做好不會扣，重做就好。
+- **連續修好**：每連續 5 台提高一級得分倍數，最高 5 倍。
+- **交班**：撐到時間結束就成功，剩下的容錯會換成獎勵分數；三台沒救到就提早結束。
 
-## 難度與設定
+### 🎚️ 四個難度，各自設定
+- **難度**：新手、簡單、普通、困難，越難警報越密、修理時間越短。
+- **總時間**：一局 60～300 秒，預設 120 秒。
+- **修理時間**：標準、長（1.5 倍）、更長（2 倍）。
+- **提示**：標出該用的工具，或只看文字判斷。新手和簡單預設開啟，普通和困難預設關閉。
+- **最高分**：每個難度的設定都會記住，不同時間組合的最高分分開記錄。
 
-有新手、簡單、普通、困難四個難度。每個難度都能分別設定：
+### 📖 開始前先練習
+- **說明頁**：每次進入關卡前會顯示規則，四種手勢都能先試，不計時。
+- **隨時查看**：選單左上角的「說明」也能打開。
 
-- **提示：**標出該用的工具，或只看文字判斷
-- **總時間：**60 到 300 秒，預設 120 秒
-- **修理時間：**標準、長（1.5 倍）、更長（2 倍）
+### 🔒 離線與隱私
+- **完全離線**：不需要網路，也不要求任何權限。
+- **沒有干擾**：沒有廣告、沒有內購，也不用註冊。
 
-遊戲會記住每個難度的設定，不同時間設定的最高分分開記錄。
+# 畫面預覽
 
-## 技術
+| 標題畫面 | 難度與設定 | 練習手勢 | 遊戲中 |
+| :---: | :---: | :---: | :---: |
+| <img src="screenshots/title.png" width="200" alt="標題畫面" /> | <img src="screenshots/menu.png" width="200" alt="難度與設定" /> | <img src="screenshots/practice.png" width="200" alt="練習手勢" /> | <img src="screenshots/play.png" width="200" alt="遊戲中" /> |
 
-- 原生 Android，以 Java 和 Canvas 寫成，App 沒有使用第三方套件
-- 遊戲規則和手勢判定有單元測試，在 `app/src/test/`
-- 支援 Android 11 以上，不需要網路，也不要求任何權限
-- 音效與圖示由 `tools/make_assets.py` 產生
+# 怎麼下載與安裝？
 
-## 編譯
+《機房救火》目前在 Google Play **內部測試**，只有受邀的測試人員可以安裝，還沒有公開上架。
 
-需要 Android Studio Rabbit 2（2026.2.2）或更新的版本，以及 Android SDK 36。
+- **測試人員**：用手機打開邀請連結並接受，就能從 Google Play 安裝和更新。
+- **自己編譯**：步驟寫在[開發說明](docs/DEVELOPMENT.md)。
 
-1. 在 Android Studio 選 File > Open，開啟這個資料夾。
-2. 等 Gradle Sync 跑完，在 Build Variants 視窗把 `:app` 設成 `release`。
-3. 接上手機，按 Run。
+# 上架歷程與開發規劃 (Roadmap)
 
-release 版要先設定金鑰（見「上架金鑰與 AAB」）。沒有金鑰的人可以改用 `debug`，它用附在專案裡的測試金鑰簽章。
+- **2026 年 12 月 25 日（已完成）**：完成 `v0.0.1`，包含四種手勢、四個難度與各自的時間設定。
+- **2026 年 12 月 25 日（已完成）**：在 Google Play 開始內部測試。
+- **進行中**：在手機上實測，依結果調整手感與難度。
+- **規劃中**：在 Google Play 公開上架。
 
-## 程式結構
+# 設備需求
 
-程式在 `app/src/main/java/com/serverroom/rescue/`。
+* **適用裝置**：Android 手機，直向畫面，單手就能玩
+* **系統版本**：Android 11 以上
+* **硬體空間**：安裝檔不到 1 MB
+* **權限說明**：不要求任何權限
 
-| 想改的東西 | 檔案 |
-| --- | --- |
-| 難度的快慢、修理時間、提示預設值、故障文字、分數 | `Game.java` |
-| 四種手勢的判定 | `Tools.java` |
-| 畫面、顏色、說明文字 | `Renderer.java` |
-| 觸控、暫停、最高分、玩家設定 | `GameView.java` |
-| 音效 | `Sounds.java`，音檔在 `res/raw/` |
-| App 名稱、開發者名稱、「關於」的簡介、隱私權政策網址 | `res/values/values.xml` |
-| 版本號 | `app/build.gradle.kts` |
+# 常見問題 (FAQ)
 
-`tools/Sim.java` 會用自動玩家跑上千局，改難度時可以用來比較鬆緊。
+* **覺得太難或太趕怎麼辦？**
+  * 在選單把「修理時間」調成長或更長，或換成新手難度，並打開「提示」。
+* **為什麼調了時間，最高分就不見了？**
+  * 每種時間組合的最高分分開記錄，調回原本的時間就會再出現。
+* **玩到一半切到別的 App 會怎樣？**
+  * 遊戲會自動暫停，回來後按「繼續值班」就能接著玩。
 
-## 固定的終端機視窗
+# 問題回報與隱私權政策
 
-在 Mac 上，匯出 AAB、單元測試、GitHub 上傳各用一個固定的「終端機」視窗：
+* **問題回報與建議**：遇到畫面、手勢或音效異常，歡迎到 [GitHub Issues](https://github.com/Henryliu880922/server-room-rescue/issues) 回報手機型號與 Android 版本。
+* **隱私權政策 (Privacy Policy)**：[點此查閱完整隱私權聲明](https://henryliu880922.github.io/App-policies/serverroomrescue/)（遊戲不蒐集任何個人資料）。
 
-| 指令 | 作用 |
-| --- | --- |
-| `./open_terminals.zsh` | 開好三個視窗，已經開著的不會重開 |
-| `./open_terminals.zsh aab` | 在「匯出 AAB」視窗執行 `build_play_release.zsh` |
-| `./open_terminals.zsh test` | 在「單元測試」視窗執行 `run_unit_tests.zsh` |
-| `./open_terminals.zsh github` | 在「GitHub 上傳」視窗執行 `push_github.zsh` |
+# 版本更新紀錄 (Changelog)
 
-也可以直接在視窗裡輸入各自的腳本。`push_github.zsh` 只推已經提交的程式，推之前會檢查有沒有金鑰或密碼檔。
+## 機房救火 v0.0.1
 
-## 上架金鑰與 AAB
+### 新增功能
+- **四種手勢**：散熱、接線、重開、換碟，各有不同的操作方式。
+- **四個難度**：新手、簡單、普通、困難，提示、總時間和修理時間都能分別設定。
+- **說明與練習**：進入關卡前先看規則，並試做四種手勢。
+- **標題畫面**：按「開始遊戲」後再選擇難度與設定。
+- **關於頁**：顯示版本、開發者與隱私權政策連結。
 
-在終端機執行：
+---
 
-```zsh
-./build_play_release.zsh
-```
-
-它會檢查簽章設定、打包、驗證 AAB，再備份到桌面的 `ServerRoomRescue_KeyStore_Backup/Play/app-play-release-v版本號.aab`。同一個版本號重跑會覆蓋舊的備份。資料夾位置寫在腳本開頭。
-
-金鑰的位置和密碼寫在專案根目錄的 `keystore.properties`，直接按 Run 執行 release 版也是讀這個檔案：
-
-```properties
-storeFile=~/AndroidStudioProjects/ServerRoomRescue/serverroomrescue.jks
-keyAlias=serverroomrescue
-storePassword=
-keyPassword=
-```
-
-- 還沒有金鑰時，在 Android Studio 選 Build > Generate Signed App Bundle or APK，按 Create new 建立。密碼只能用半形英文、數字和符號。
-- `keystore.properties` 和金鑰檔都不會進版本庫，請自己另外備份金鑰檔和密碼。
-- 每次上傳到 Google Play，`versionCode` 都要加 1。
+**作者**：夜宏

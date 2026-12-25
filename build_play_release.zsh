@@ -48,7 +48,7 @@ def fail(message):
 
 config = proj / "keystore.properties"
 if not config.exists():
-    fail("找不到 keystore.properties，請照 README 的「上架金鑰與 AAB」建立")
+    fail("找不到 keystore.properties，請照 docs/DEVELOPMENT.md 的「上架金鑰與 AAB」建立")
 
 props = {}
 for line in config.read_text(encoding="utf-8").splitlines():
