@@ -10,7 +10,7 @@ public final class Ui {
     public int round = Game.DEFAULT_ROUND;
     /** Index in Game.PATIENCE. */
     public int patience;
-    public boolean hints, sound, newBest;
+    public boolean hints, sound, music, newBest;
     /** Best score of every level, with the times chosen for it. */
     public final int[] best = new int[Game.LEVELS.length];
     /** The explanation was opened from the menu, not on the way into a round. */
@@ -19,4 +19,7 @@ public final class Ui {
     public final boolean[] tried = new boolean[Game.KINDS];
     public float clock;
     public String version = "", developer = "", about = "";
+
+    /** Music plays on every page outside a round. */
+    public boolean wantsMusic() { return music && screen != PLAY && screen != PAUSED && screen != RESULT; }
 }

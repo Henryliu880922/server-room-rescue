@@ -25,7 +25,7 @@ public final class Renderer {
     public final RectF[] rows = new RectF[Game.DEVICES];
     public final RectF[] levels = new RectF[Game.LEVELS.length];
     public final RectF pause = new RectF(), sound = new RectF(), corner = new RectF(), about = new RectF(), start = new RectF();
-    public final RectF hints = new RectF(), less = new RectF(), more = new RectF();
+    public final RectF music = new RectF(), hints = new RectF(), less = new RectF(), more = new RectF();
     public final RectF[] patience = new RectF[Game.PATIENCE.length];
     public final RectF main = new RectF(), second = new RectF(), privacy = new RectF();
     /** Where the tools go while playing and on the explanation page. */
@@ -67,6 +67,7 @@ public final class Renderer {
 
         // Menu.
         sound.set(920, top + 30, 1040, top + 150);
+        music.set(784, top + 30, 904, top + 150);
         corner.set(40, top + 30, 230, top + 150);
         float ty = menuY() + 200, lh = Math.min(215, (H - 640 - ty) / levels.length);
         for (int i = 0; i < levels.length; i++) levels[i].set(80, ty + i * lh, 1000, ty + (i + 1) * lh - 14);
@@ -146,6 +147,7 @@ public final class Renderer {
 
     private void menu(Ui ui) {
         speaker(sound, ui.sound);
+        note(music, ui.music);
         box(corner.left, corner.top, corner.right, corner.bottom, PANEL, 28);
         text("說明", corner.centerX(), corner.centerY() + 17, 48, TEXT, Paint.Align.CENTER, true);
         box(about.left, about.top, about.right, about.bottom, PANEL, 28);
@@ -506,6 +508,24 @@ public final class Renderer {
             c.drawRoundRect(r, s * 0.16f, s * 0.16f, p);
             c.drawCircle(x, y - s * 0.22f, s * 0.42f, p);
             line(x + s * 0.05f, y - s * 0.15f, x - s * 0.36f, y + s * 0.6f);
+        }
+    }
+
+    private void note(RectF b, boolean on) {
+        box(b.left, b.top, b.right, b.bottom, PANEL, 28);
+        float x = b.centerX(), y = b.centerY();
+        int color = on ? TEXT : DIM;
+        circle(x - 20, y + 20, 11, color);
+        circle(x + 18, y + 14, 11, color);
+        stroke(color, 8);
+        line(x - 13, y + 20, x - 13, y - 22);
+        line(x + 25, y + 14, x + 25, y - 28);
+        line(x - 13, y - 22, x + 25, y - 28);
+        if (!on) {
+            stroke(PANEL, 22);
+            line(x - 34, y - 34, x + 34, y + 34);
+            stroke(DIM, 8);
+            line(x - 34, y - 34, x + 34, y + 34);
         }
     }
 

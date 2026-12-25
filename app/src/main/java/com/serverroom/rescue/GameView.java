@@ -24,6 +24,9 @@ public final class GameView extends View {
     private final Ui ui = new Ui();
     private final SharedPreferences prefs;
     private final Sounds sounds;
+    private final Music music;
+    /** The app is in front, and no other app was playing music when it got there. */
+    private boolean mayPlayMusic;
     private Game game = new Game(0, 0, true, Game.DEFAULT_ROUND, 1);
     private long last, ignoreTapsUntil;
     private int insetTop, insetBottom;
@@ -34,12 +37,14 @@ public final class GameView extends View {
         super(context);
         prefs = context.getSharedPreferences("game", Context.MODE_PRIVATE);
         ui.sound = prefs.getBoolean("sound", true);
+        ui.music = prefs.getBoolean("music", true);
         ui.level = Math.max(0, Math.min(Game.LEVELS.length - 1, prefs.getInt("level", 0)));
         loadLevel();
         ui.version = versionName(context);
         ui.developer = context.getString(R.string.developer_name);
         ui.about = context.getString(R.string.about_text);
         sounds = new Sounds(context);
+        music = new Music(context);
         setKeepScreenOn(true);
     }
 
@@ -84,7 +89,10 @@ public final class GameView extends View {
         pointer = -1;
         tools.cancel();
         place();
+        updateMusic();
     }
+
+    private void updateMusic() { music.set(mayPlayMusic && ui.wantsMusic()); }
 
     // ---- every frame ----
 
@@ -162,6 +170,14 @@ public final class GameView extends View {
     private void toggleHints() {
         prefs.edit().putBoolean("hints_" + ui.level, !ui.hints).apply();
         loadLevel();
+        play(Sounds.CLICK);
+    }
+
+    private void toggleMusic() {
+        ui.music = !ui.music;
+        prefs.edit().putBoolean("music", ui.music).apply();
+        mayPlayMusic = true;
+        updateMusic();
         play(Sounds.CLICK);
     }
 
@@ -272,6 +288,7 @@ public final class GameView extends View {
                 else if (hit(renderer.start, x, y)) brief(false);
                 else if (hit(renderer.corner, x, y)) brief(true);
                 else if (hit(renderer.about, x, y)) show(Ui.ABOUT);
+                else if (hit(renderer.music, x, y)) toggleMusic();
                 else if (hit(renderer.sound, x, y)) {
                     ui.sound = !ui.sound;
                     prefs.edit().putBoolean("sound", ui.sound).apply();
@@ -308,8 +325,16 @@ public final class GameView extends View {
 
     // ---- called by the activity ----
 
-    /** Leaving the app pauses a running round. */
+    /** The app comes to the front. Music from another app keeps playing instead of ours. */
+    public void onReturn() {
+        mayPlayMusic = !music.othersPlaying();
+        updateMusic();
+    }
+
+    /** Leaving the app stops the music and pauses a running round. */
     public void onLeave() {
+        mayPlayMusic = false;
+        updateMusic();
         if (ui.screen == Ui.PLAY) show(Ui.PAUSED);
         last = 0;
     }
@@ -321,5 +346,8 @@ public final class GameView extends View {
         return true;
     }
 
-    public void release() { sounds.release(); }
+    public void release() {
+        sounds.release();
+        music.release();
+    }
 }

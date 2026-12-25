@@ -28,6 +28,12 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        view.onReturn();
+    }
+
+    @Override
     protected void onPause() {
         view.onLeave();
         super.onPause();
