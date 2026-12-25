@@ -1,17 +1,21 @@
 package com.serverroom.rescue;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
+import android.widget.Toast;
 
 /** Connects the rules, the drawing, the touches and the sounds. */
 public final class GameView extends View {
@@ -173,6 +177,15 @@ public final class GameView extends View {
         play(Sounds.CLICK);
     }
 
+    private void openPrivacyPolicy() {
+        play(Sounds.CLICK);
+        try {
+            getContext().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getContext().getString(R.string.privacy_url))));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(getContext(), R.string.no_browser, Toast.LENGTH_LONG).show();
+        }
+    }
+
     private void brief(boolean helpOnly) {
         ui.helpOnly = helpOnly;
         java.util.Arrays.fill(ui.tried, false);
@@ -256,6 +269,7 @@ public final class GameView extends View {
                 break;
             case Ui.ABOUT:
                 if (hit(renderer.corner, x, y)) show(Ui.TITLE);
+                else if (hit(renderer.privacy, x, y)) openPrivacyPolicy();
                 break;
             case Ui.BRIEF:
                 if (hit(renderer.corner, x, y)) show(Ui.TITLE);

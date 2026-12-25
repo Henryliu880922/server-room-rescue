@@ -4,6 +4,8 @@
     <!-- 顯示在「關於」頁 -->
     <string name="developer_name">夜宏</string>
     <string name="about_text">設備過熱、斷線、當機、硬碟故障，\n動手把它們救回來，撐到同事來接班。</string>
+    <string name="privacy_url" translatable="false">https://henryliu880922.github.io/App-policies/serverroomrescue/</string>
+    <string name="no_browser">找不到可以開啟網頁的瀏覽器</string>
     <color name="bg">#10151C</color>
     <style name="GameTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>

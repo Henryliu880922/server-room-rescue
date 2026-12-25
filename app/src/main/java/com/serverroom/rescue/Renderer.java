@@ -27,7 +27,7 @@ public final class Renderer {
     public final RectF pause = new RectF(), sound = new RectF(), corner = new RectF(), about = new RectF(), start = new RectF();
     public final RectF hints = new RectF(), less = new RectF(), more = new RectF();
     public final RectF[] patience = new RectF[Game.PATIENCE.length];
-    public final RectF main = new RectF(), second = new RectF();
+    public final RectF main = new RectF(), second = new RectF(), privacy = new RectF();
     /** Where the tools go while playing and on the explanation page. */
     public float playTop, playBottom, briefTop, briefBottom;
 
@@ -79,6 +79,7 @@ public final class Renderer {
             patience[i].set(406 + i * 198, H - 364, 604 + i * 198, H - 252);
         main.set(140, H - 350, 940, H - 170);
         second.set(140, H - 150, 940, H - 40);
+        privacy.set(290, H - 220, 790, H - 100);
 
         // Explanation page: rules, tools to try, start button.
         briefTop = top + 560;
@@ -220,6 +221,8 @@ public final class Renderer {
             text(lines[i], 540, y + 590 + i * 68, 46, TEXT, Paint.Align.CENTER, false);
         text("開發者", 540, y + 680 + lines.length * 68, 40, DIM, Paint.Align.CENTER, false);
         text(ui.developer, 540, y + 750 + lines.length * 68, 60, TEXT, Paint.Align.CENTER, true);
+        box(privacy.left, privacy.top, privacy.right, privacy.bottom, PANEL, 28);
+        text("隱私權政策", privacy.centerX(), privacy.centerY() + 17, 48, TEXT, Paint.Align.CENTER, true);
     }
 
     private void play(Game g, Tools tools, float clock) {

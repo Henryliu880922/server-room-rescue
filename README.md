@@ -40,9 +40,10 @@
 需要 Android Studio Rabbit 2（2026.2.2）或更新的版本，以及 Android SDK 36。
 
 1. 在 Android Studio 選 File > Open，開啟這個資料夾。
-2. 等 Gradle Sync 跑完，接上手機或選模擬器，按 Run。
+2. 等 Gradle Sync 跑完，在 Build Variants 視窗把 `:app` 設成 `release`。
+3. 接上手機，按 Run。
 
-也可以在終端機執行 `sh gradlew assembleDebug`，成品在 `app/build/outputs/apk/debug/`。
+release 版要先設定金鑰（見「上架金鑰與 AAB」）。沒有金鑰的人可以改用 `debug`，它用附在專案裡的測試金鑰簽章。
 
 ## 程式結構
 
@@ -55,15 +56,30 @@
 | 畫面、顏色、說明文字 | `Renderer.java` |
 | 觸控、暫停、最高分、玩家設定 | `GameView.java` |
 | 音效 | `Sounds.java`，音檔在 `res/raw/` |
-| App 名稱、開發者名稱、「關於」的簡介 | `res/values/values.xml` |
+| App 名稱、開發者名稱、「關於」的簡介、隱私權政策網址 | `res/values/values.xml` |
 | 版本號 | `app/build.gradle.kts` |
 
 `tools/Sim.java` 會用自動玩家跑上千局，改難度時可以用來比較鬆緊。
 
-## 匯出上架用的 AAB
+## 上架金鑰與 AAB
 
-1. 選 Build > Generate Signed App Bundle or APK，再選 Android App Bundle。
-2. 第一次按 Create new 建立這款遊戲專用的金鑰，之後都選同一把。金鑰存在專案資料夾外面，並另外備份。
-3. 選 release，按 Create。成品是 `app/release/app-release.aab`。
+在終端機執行：
 
-每次上傳到 Google Play，`versionCode` 都要加 1。上架金鑰和密碼不會進版本庫；`app/test.keystore` 只用來簽測試版。
+```zsh
+./build_play_release.zsh
+```
+
+它會檢查簽章設定、打包、驗證 AAB，再備份到桌面的 `ServerRoomRescue_KeyStore_Backup/Play/app-play-release-v版本號.aab`。同一個版本號重跑會覆蓋舊的備份。資料夾位置寫在腳本開頭。
+
+金鑰的位置和密碼寫在專案根目錄的 `keystore.properties`，直接按 Run 執行 release 版也是讀這個檔案：
+
+```properties
+storeFile=~/AndroidStudioProjects/ServerRoomRescue/serverroomrescue.jks
+keyAlias=serverroomrescue
+storePassword=
+keyPassword=
+```
+
+- 還沒有金鑰時，在 Android Studio 選 Build > Generate Signed App Bundle or APK，按 Create new 建立。密碼只能用半形英文、數字和符號。
+- `keystore.properties` 和金鑰檔都不會進版本庫，請自己另外備份金鑰檔和密碼。
+- 每次上傳到 Google Play，`versionCode` 都要加 1。

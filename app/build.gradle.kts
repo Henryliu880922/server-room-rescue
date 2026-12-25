@@ -1,4 +1,13 @@
+import java.util.Properties
+
 plugins { id("com.android.application") }
+
+// 上架金鑰的位置和密碼放在 keystore.properties，這個檔案不進版本庫。
+val releaseKey = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.exists() }?.reader()?.use { load(it) }
+}
+fun key(name: String) = releaseKey.getProperty(name).orEmpty().trim()
+val hasReleaseKey = listOf("storeFile", "storePassword", "keyAlias", "keyPassword").all { key(it).isNotEmpty() }
 
 android {
     namespace = "com.serverroom.rescue"
@@ -7,7 +16,7 @@ android {
         applicationId = "com.serverroom.rescue"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
+        versionCode = 2
         versionName = "0.0.1"
     }
     signingConfigs {
@@ -18,6 +27,24 @@ android {
             storePassword = "android"
             keyAlias = "test"
             keyPassword = "android"
+        }
+        if (hasReleaseKey) create("release") {
+            storeFile = file(key("storeFile").replaceFirst("~", System.getProperty("user.home")))
+            storePassword = key("storePassword")
+            keyAlias = key("keyAlias")
+            keyPassword = key("keyPassword")
+        }
+    }
+    buildTypes {
+        release {
+            isDefault = true
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
     compileOptions {
