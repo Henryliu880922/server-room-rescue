@@ -3,7 +3,7 @@
 </p>
 
 ![Platform](https://img.shields.io/badge/Platform-Android%2011%2B-3DDC84?logo=android&logoColor=white)
-![Tech](https://img.shields.io/badge/Built%20with-Java%20%26%20Canvas-E76F00?logo=openjdk&logoColor=white)
+![Tech](https://img.shields.io/badge/Built%20with-Godot%204.8-478CBF?logo=godotengine&logoColor=white)
 ![Google Play](https://img.shields.io/badge/Google%20Play-%E5%B0%81%E9%96%89%E6%B8%AC%E8%A9%A6%E4%B8%AD-01875F?logo=google-play&logoColor=3DDC84)
 
 一個人顧機房，用對的手勢把出狀況的設備救回來，撐到同事來接班。
@@ -66,16 +66,16 @@
 - **2026 年 12 月 25 日（已完成）**：完成 `v0.0.1`，包含四種手勢、四個難度與各自的時間設定。
 - **2026 年 12 月 25 日（已完成）**：在 Google Play 開始封閉測試，進行為期 14 天的實機驗證與意見回饋收集。
 - **2026 年 12 月 25 日（已完成）**：發布 `v0.0.1` 更新版，新增標題畫面與背景音樂。
-- **準備中**：發布 `v0.0.1` 第四版，支援橫向、平板、摺疊機與分割畫面。
-- **審核中**：發布 `v0.0.1` 第五版，改用 Godot 引擎製作，玩法與畫面維持不變。
-- **準備中**：發布 `v0.0.1` 第六版，修正背景音樂、最高分、設定與震動的問題。
+- **2026 年 12 月（已完成）**：發布 `v0.0.1` 第四版，支援橫向、平板、摺疊機與分割畫面。
+- **2026 年 12 月 27 日（已完成）**：發布 `v0.0.1` 第五版，改用 Godot 引擎製作，玩法與畫面維持不變。
+- **2026 年 12 月 27 日（已完成）**：發布 `v0.0.1` 第六版，修正背景音樂、最高分、設定與震動的問題。
 - **規劃中**：封閉測試完成後，在 Google Play 公開上架。
 
 # 設備需求
 
 * **適用裝置**：Android 手機、平板與摺疊機，直向、橫向都能玩
 * **系統版本**：Android 11 以上
-* **硬體空間**：安裝檔約 2 MB
+* **硬體空間**：下載約 28 MB
 * **權限說明**：不要求任何權限
 
 # 常見問題 (FAQ)
